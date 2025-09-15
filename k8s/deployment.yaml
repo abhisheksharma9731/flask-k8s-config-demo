@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flask-config-app
+  labels:
+    app: flask-config-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: flask-config-app
+  template:
+    metadata:
+      labels:
+        app: flask-config-app
+    spec:
+      containers:
+        - name: flask-config-app
+          image: abhisheksharma9731/flask-k8s-config-demo:latest
+          ports:
+            - containerPort: 5000
+          env:
+            - name: APP_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: flask-config
+                  key: APP_ENV
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: flask-secret
+                  key: DB_PASSWORD
